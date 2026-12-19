@@ -7,12 +7,10 @@ import '../../l10n/strings.dart';
 import '../../models/content.dart';
 import '../../state/app_scope.dart';
 import '../../state/app_state.dart';
-import '../../state/missions.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/prayer_card.dart';
 import '../audio/audio_screen.dart';
-import '../missions/missions_screen.dart';
 import 'quiz_launcher.dart';
 
 /// Colour of the chapter map and of the selected topic tab (they join up).
@@ -157,7 +155,6 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.lang;
-    final claimable = claimableMissions(state);
     final character = state.character;
     return Row(
       children: [
@@ -221,22 +218,17 @@ class _Header extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        Badge(
-          isLabelVisible: claimable > 0,
-          label: Text('$claimable'),
-          backgroundColor: AppColors.heart,
-          child: Material(
-            color: AppColors.creamLight,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-              side: const BorderSide(color: AppColors.line),
-            ),
-            child: IconButton(
-              key: const ValueKey('home-gift'),
-              tooltip: trIn(l, 'Missions', 'Misi', 'المهام'),
-              onPressed: () => showMissionsPopup(context),
-              icon: const Icon(Icons.card_giftcard_rounded, size: 28, color: Color(0xFFB0579B)),
-            ),
+        Material(
+          color: AppColors.creamLight,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: const BorderSide(color: AppColors.line),
+          ),
+          child: IconButton(
+            key: const ValueKey('home-qibla'),
+            tooltip: trIn(l, 'Qibla direction', 'Arah Qiblat', 'اتجاه القبلة'),
+            onPressed: () => showQiblaSheet(context),
+            icon: const QiblaIcon(size: 30),
           ),
         ),
       ],
@@ -466,21 +458,20 @@ class _TopicBanner extends StatelessWidget {
 
 /// Look of each of a topic's four levels (chapter cards).
 class _Chapter {
-  const _Chapter(this.name, this.icon, this.frame, this.sky);
-  final (String, String, String) name;
+  const _Chapter(this.icon, this.frame, this.sky);
   final IconData icon;
   final Color frame;
   final List<Color> sky;
 }
 
 const _chapters = <_Chapter>[
-  _Chapter(('Beginning', 'Permulaan', 'البداية'), Icons.menu_book_rounded, Color(0xFFC8794B),
+  _Chapter(Icons.menu_book_rounded, Color(0xFFC8794B),
       [Color(0xFFFFF0DA), Color(0xFFF6CFA0)]),
-  _Chapter(('Exploration', 'Penerokaan', 'الاستكشاف'), Icons.explore_rounded, Color(0xFF6F9460),
+  _Chapter(Icons.explore_rounded, Color(0xFF6F9460),
       [Color(0xFFEFF6E4), Color(0xFFCDE1B8)]),
-  _Chapter(('Deep Dive', 'Pendalaman', 'التعمّق'), Icons.history_edu_rounded, Color(0xFF8C5A7A),
+  _Chapter(Icons.history_edu_rounded, Color(0xFF8C5A7A),
       [Color(0xFFF8EAF2), Color(0xFFE2C3D8)]),
-  _Chapter(('Final Challenge', 'Cabaran Akhir', 'التحدي الأخير'), Icons.emoji_events_rounded,
+  _Chapter(Icons.emoji_events_rounded,
       Color(0xFFCF9A35), [Color(0xFFFFF6DA), Color(0xFFF5D98F)]),
 ];
 
@@ -520,15 +511,21 @@ class _ChapterMap extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
+              // The road stays inside the map, so it never runs over the
+              // topic title above it.
               Positioned.fill(
-                child: CustomPaint(
-                  painter: _MapPainter(
-                    cards: rects,
-                    done: [for (var i = 0; i < stages; i++) s.stageProgress(topic, i + 1).completed],
-                    topic: topic,
+                child: ClipRect(
+                  child: CustomPaint(
+                    painter: _MapPainter(
+                      cards: rects,
+                      done: [for (var i = 0; i < stages; i++) s.stageProgress(topic, i + 1).completed],
+                    ),
                   ),
                 ),
               ),
+              // Scenery on the open side of each card, varied per topic.
+              for (var i = 0; i < stages; i++)
+                _sceneFor(rects[i], w, _Scene.values[(i + topic) % _Scene.values.length]),
               for (var i = 0; i < stages; i++)
                 Positioned.fromRect(
                   rect: rects[i],
@@ -546,6 +543,42 @@ class _ChapterMap extends StatelessWidget {
       },
     );
   }
+}
+
+enum _Scene {
+  oasis('assets/images/scene_oasis.png'),
+  mosque('assets/images/scene_mosque.png'),
+  dunes('assets/images/scene_dunes.png'),
+  tent('assets/images/scene_tent.png');
+
+  const _Scene(this.asset);
+  final String asset;
+}
+
+/// A scenery picture on the open side of [card], standing on the sand
+/// clear of the road.
+Widget _sceneFor(Rect card, double mapWidth, _Scene scene) {
+  final boxW = card.width * 1.02;
+  final boxH = boxW / 1.6;
+  final onLeft = card.center.dx > mapWidth / 2;
+  final cx = onLeft ? mapWidth * 0.06 + card.width / 2 : mapWidth - mapWidth * 0.06 - card.width / 2;
+  final bottom = card.top + card.height * 0.84;
+  return Positioned(
+    left: cx - boxW / 2,
+    top: bottom - boxH,
+    width: boxW,
+    height: boxH,
+    child: IgnorePointer(
+      child: Image.asset(
+        scene.asset,
+        fit: BoxFit.contain,
+        alignment: Alignment.bottomCenter,
+        filterQuality: FilterQuality.medium,
+        // Without the picture files, a drawn version stands in.
+        errorBuilder: (_, _, _) => CustomPaint(painter: _ScenePainter(scene)),
+      ),
+    ),
+  );
 }
 
 /// One level of the topic, drawn as a storybook cover.
@@ -593,8 +626,6 @@ class _ChapterCard extends StatelessWidget {
     final unlocked = s.isStageUnlocked(topic, stage);
     final progress = s.stageProgress(topic, stage);
     final done = progress.completed;
-    final count = AppScope.contentOf(context).stageQuestions(topic, stage).length;
-    final name = trIn(l, chapter.name.$1, chapter.name.$2, chapter.name.$3);
 
     final cover = Container(
       padding: const EdgeInsets.all(6),
@@ -651,20 +682,10 @@ class _ChapterCard extends StatelessWidget {
                         Text(
                           trIn(l, 'LEVEL $stage', 'LEVEL $stage', 'المستوى $stage'),
                           style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w800,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w900,
                             letterSpacing: 0.8,
                             color: unlocked ? chapter.frame : AppColors.inkSoft,
-                          ),
-                        ),
-                        Text(
-                          name.toUpperCase(),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w900,
-                            color: AppColors.ink,
                           ),
                         ),
                         Expanded(
@@ -703,43 +724,19 @@ class _ChapterCard extends StatelessWidget {
               color: AppColors.creamLight,
               borderRadius: BorderRadius.circular(9),
             ),
+            // Stars only: gold for each star earned on this level.
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Expanded(
-                  child: Text(
-                    trIn(l, '$count questions', '$count soalan', '$count سؤالًا'),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: AppColors.inkSoft),
-                  ),
-                ),
-                if (done) ...[
-                  for (var i = 0; i < 3; i++)
-                    Icon(
+                for (var i = 0; i < 3; i++)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: Icon(
                       Icons.star_rounded,
-                      size: 15,
-                      color: i < progress.stars ? const Color(0xFFF2B93B) : AppColors.line,
+                      size: 21,
+                      color: done && i < progress.stars ? const Color(0xFFF2B93B) : const Color(0xFFD9CBB2),
                     ),
-                ] else if (isCurrent)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(
-                      color: chapter.frame,
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.play_arrow_rounded, size: 14, color: Colors.white),
-                        Text(
-                          trIn(l, 'Play', 'Main', 'العب'),
-                          style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: Colors.white),
-                        ),
-                      ],
-                    ),
-                  )
-                else if (!unlocked)
-                  const Icon(Icons.lock_rounded, size: 15, color: AppColors.inkSoft),
+                  ),
               ],
             ),
           ),
@@ -790,7 +787,7 @@ class _ChapterCard extends StatelessWidget {
 
     return Semantics(
       button: true,
-      label: '${Tx.stage(l, stage)}: $name'
+      label: '${Tx.stage(l, stage)}'
           '${done ? ' ★${progress.stars}' : ''}${unlocked ? '' : ' 🔒'}',
       child: Bouncy(
         onTap: () => _open(context, unlocked),
@@ -803,11 +800,10 @@ class _ChapterCard extends StatelessWidget {
 /// Paints the map behind the cards: the winding road joining the four
 /// levels and desert-oasis scenery in the empty spaces.
 class _MapPainter extends CustomPainter {
-  _MapPainter({required this.cards, required this.done, required this.topic});
+  _MapPainter({required this.cards, required this.done});
 
   final List<Rect> cards;
   final List<bool> done;
-  final int topic;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -827,8 +823,8 @@ class _MapPainter extends CustomPainter {
       );
     }
 
-    // Road segments: from the top edge to the first card, card to card,
-    // and from the last card to the bottom edge.
+    // Road segments: card to card, then from the last card to the bottom
+    // edge. It starts at the first card, below the topic title.
     final segments = <Path>[];
     Path seg(Offset a, Offset b) {
       final dy = (b.dy - a.dy) * 0.55;
@@ -837,9 +833,6 @@ class _MapPainter extends CustomPainter {
         ..cubicTo(a.dx, a.dy + dy, b.dx, b.dy - dy, b.dx, b.dy);
     }
 
-    segments.add(Path()
-      ..moveTo(centers.first.dx, -10)
-      ..lineTo(centers.first.dx, centers.first.dy));
     for (var i = 0; i < centers.length - 1; i++) {
       segments.add(seg(centers[i], centers[i + 1]));
     }
@@ -865,41 +858,13 @@ class _MapPainter extends CustomPainter {
     }
     // Centre line: gold where the road leads to a finished level.
     for (var i = 0; i < segments.length; i++) {
-      final reached = i == 0 ? true : (i - 1 < done.length && done[i - 1]);
+      final reached = i < done.length && done[i];
       final line = Paint()
         ..color = reached ? const Color(0xFFD9A441) : const Color(0xFFD8C3A0)
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4 * scale
         ..strokeCap = StrokeCap.round;
       _dashed(canvas, segments[i], line, 12 * scale, 12 * scale);
-    }
-
-    // Scenery on the open side of each card, varied per topic.
-    for (var i = 0; i < cards.length; i++) {
-      final r = cards[i];
-      final x = r.center.dx < w / 2 ? w - w * 0.06 - r.width / 2 : w * 0.06 + r.width / 2;
-      final base = Offset(x, r.top + r.height * 0.74);
-      switch ((i + topic) % 4) {
-        case 0:
-          _pond(canvas, base.translate(0, -18 * scale), scale);
-        case 1:
-          _mosque(canvas, base, scale * 0.9);
-        case 2:
-          _dunes(canvas, base, scale);
-        default:
-          _tent(canvas, base, scale);
-      }
-    }
-
-    // A few small shrubs along the road.
-    final shrub = Paint()..color = const Color(0xFF7FA463);
-    final shrubDark = Paint()..color = const Color(0xFF6A8F52);
-    for (var i = 0; i < centers.length - 1; i++) {
-      final mid = Offset((centers[i].dx + centers[i + 1].dx) / 2, (centers[i].dy + centers[i + 1].dy) / 2);
-      final o = mid.translate(i.isEven ? 34 * scale : -34 * scale, -28 * scale);
-      canvas.drawCircle(o, 7 * scale, shrubDark);
-      canvas.drawCircle(o.translate(8 * scale, 2 * scale), 6 * scale, shrub);
-      canvas.drawCircle(o.translate(-7 * scale, 3 * scale), 5 * scale, shrub);
     }
   }
 
@@ -1099,7 +1064,7 @@ class _MapPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MapPainter old) =>
-      old.topic != topic || old.cards.length != cards.length || !_sameRects(old.cards) || !_sameDone(old.done);
+      old.cards.length != cards.length || !_sameRects(old.cards) || !_sameDone(old.done);
 
   bool _sameRects(List<Rect> o) {
     if (o.length != cards.length) return false;
@@ -1116,6 +1081,31 @@ class _MapPainter extends CustomPainter {
     }
     return true;
   }
+}
+
+/// Drawn stand-in for a scenery picture (used only if the PNG is missing).
+class _ScenePainter extends CustomPainter {
+  const _ScenePainter(this.scene);
+  final _Scene scene;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = (size.width / 150).clamp(0.6, 1.4).toDouble();
+    final base = Offset(size.width / 2, size.height - 4);
+    switch (scene) {
+      case _Scene.oasis:
+        _MapPainter._pond(canvas, base.translate(0, -24 * s), s);
+      case _Scene.mosque:
+        _MapPainter._mosque(canvas, base, s * 0.85);
+      case _Scene.dunes:
+        _MapPainter._dunes(canvas, base, s);
+      case _Scene.tent:
+        _MapPainter._tent(canvas, base, s * 0.9);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ScenePainter old) => old.scene != scene;
 }
 
 // ------------------------------------------------------ daily voice card ---

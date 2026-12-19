@@ -52,42 +52,7 @@ class _PrayerCardState extends State<PrayerCard> {
   static String _hm(DateTime t) =>
       '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
-  void _pickCity() {
-    final s = AppScope.read(context);
-    showModalBottomSheet<void>(
-      context: context,
-      backgroundColor: AppColors.creamLight,
-      showDragHandle: true,
-      isScrollControlled: true,
-      builder: (sheet) => DraggableScrollableSheet(
-        expand: false,
-        initialChildSize: 0.6,
-        builder: (_, scroll) => ListView(
-          controller: scroll,
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-              child: Text(context.trNow('Choose your city', 'Pilih bandar anda', 'اختر مدينتك'), style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
-            ),
-            for (final c in prayerCities)
-              ListTile(
-                leading: Icon(
-                  c.name == s.prayerCity ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                  color: AppColors.goldDeep,
-                ),
-                title: Text(c.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-                trailing: Text('${qiblaBearing(c).round()}°', style: const TextStyle(color: AppColors.inkSoft)),
-                onTap: () {
-                  s.setPrayerCity(c.name);
-                  Navigator.of(sheet).pop();
-                },
-              ),
-          ],
-        ),
-      ),
-    );
-  }
+  void _pickCity() => showCityPicker(context);
 
   @override
   Widget build(BuildContext context) {
@@ -293,4 +258,195 @@ class _CompassPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_CompassPainter old) => old.bearing != bearing;
+}
+
+/// Lets the learner choose the city used for prayer times and the qibla.
+Future<void> showCityPicker(BuildContext context) {
+  final s = AppScope.read(context);
+  return showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: AppColors.creamLight,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (sheet) => DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.6,
+      builder: (_, scroll) => ListView(
+        controller: scroll,
+        padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            child: Text(
+              context.trNow('Choose your city', 'Pilih bandar anda', 'اختر مدينتك'),
+              style: const TextStyle(fontSize: 21, fontWeight: FontWeight.w800),
+            ),
+          ),
+          for (final c in prayerCities)
+            ListTile(
+              leading: Icon(
+                c.name == s.prayerCity ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                color: AppColors.goldDeep,
+              ),
+              title: Text(c.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+              trailing: Text('${qiblaBearing(c).round()}°', style: const TextStyle(color: AppColors.inkSoft)),
+              onTap: () {
+                s.setPrayerCity(c.name);
+                Navigator.of(sheet).pop();
+              },
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The qibla direction for the chosen city on a large compass dial (the
+/// Home page's qibla button).
+Future<void> showQiblaSheet(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: AppColors.creamLight,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (sheet) {
+      final s = AppScope.of(sheet);
+      final l = sheet.lang;
+      final city = prayerCityNamed(s.prayerCity);
+      final bearing = qiblaBearing(city);
+      return SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  const QiblaIcon(size: 30),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      trIn(l, 'Qibla Direction', 'Arah Qiblat', 'اتجاه القبلة'),
+                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                  InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => showCityPicker(sheet),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: AppColors.parchment,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.place_rounded, size: 16, color: AppColors.goldDeep),
+                          const SizedBox(width: 2),
+                          Text(city.name, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                          const Icon(Icons.arrow_drop_down_rounded, size: 20),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: 230,
+                height: 230,
+                child: CustomPaint(painter: _CompassPainter(bearing)),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                '${bearing.round()}° ${compassPoint(bearing)}',
+                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+              ),
+              Text(
+                trIn(l, 'from North, towards the Kaaba in Makkah', 'dari Utara, ke arah Kaabah di Makkah',
+                    'من الشمال نحو الكعبة في مكة المكرمة'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.inkSoft, fontSize: 14),
+              ),
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.goldLight,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.explore_rounded, color: AppColors.goldDeep),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        trIn(
+                          l,
+                          'Turn until N on the dial faces true North; the gold needle then points to the qibla.',
+                          'Pusingkan sehingga huruf N pada dail menghala ke Utara; jarum emas kemudian menunjuk ke arah qiblat.',
+                          'أدِر حتى يتجه حرف N في القرص نحو الشمال؛ عندها يشير السهم الذهبي إلى القبلة.',
+                        ),
+                        style: const TextStyle(fontSize: 13, height: 1.35),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+}
+
+/// A small qibla mark: a compass ring with the Kaaba at its centre and a
+/// gold needle.
+class QiblaIcon extends StatelessWidget {
+  const QiblaIcon({super.key, this.size = 28});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) =>
+      SizedBox(width: size, height: size, child: const CustomPaint(painter: _QiblaIconPainter()));
+}
+
+class _QiblaIconPainter extends CustomPainter {
+  const _QiblaIconPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.shortestSide / 2;
+    canvas.drawCircle(
+      c,
+      r - 1,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = r * 0.14
+        ..color = AppColors.goldDeep,
+    );
+    // Needle pointing up-right (toward the qibla from Malaysia).
+    final dir = Offset(math.sin(-0.5), -math.cos(-0.5));
+    final side = Offset(-dir.dy, dir.dx);
+    final tip = c + dir * (r * 0.78);
+    final needle = Path()
+      ..moveTo(tip.dx, tip.dy)
+      ..lineTo((c + side * r * 0.16).dx, (c + side * r * 0.16).dy)
+      ..lineTo((c - side * r * 0.16).dx, (c - side * r * 0.16).dy)
+      ..close();
+    canvas.drawPath(needle, Paint()..color = AppColors.gold);
+    // Kaaba: black cube with a gold band.
+    final k = Rect.fromCenter(center: c, width: r * 0.8, height: r * 0.8);
+    canvas.drawRRect(RRect.fromRectAndRadius(k, Radius.circular(r * 0.08)), Paint()..color = const Color(0xFF2A1E14));
+    canvas.drawRect(
+      Rect.fromLTWH(k.left, k.top + k.height * 0.26, k.width, k.height * 0.14),
+      Paint()..color = const Color(0xFFE2B865),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_QiblaIconPainter old) => false;
 }
