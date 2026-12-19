@@ -9,8 +9,9 @@ import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 import 'quiz_launcher.dart';
 
-/// Level selection (GAME PAGE): a winding path through Levels 1–9, with
-/// the selected level's stages listed underneath.
+/// Topic selection (GAME PAGE): a winding path through Topics 1–9, with
+/// the selected topic's four levels listed underneath. (In code a topic is
+/// a "level" and its levels are "stages".)
 class GameMapScreen extends StatefulWidget {
   const GameMapScreen({super.key, this.initialLevel, this.embedded = false});
 
@@ -175,7 +176,7 @@ class _GameMapScreenState extends State<GameMapScreen> with SingleTickerProvider
                         const SizedBox(height: 2),
                         Text(
                           '${level.unitsLabel(l)} · ${Tx.questions(l, level.questionCount)} · '
-                          '${trIn(l, '${level.stageCount} stages', '${level.stageCount} peringkat', '${level.stageCount} مراحل')}',
+                          '${trIn(l, '${level.stageCount} levels', '${level.stageCount} level', '${level.stageCount} مستويات')}',
                           style: TextStyle(color: AppColors.goldLight.withValues(alpha: 0.85), fontSize: 13),
                         ),
                         const SizedBox(height: 4),
@@ -184,9 +185,9 @@ class _GameMapScreenState extends State<GameMapScreen> with SingleTickerProvider
                               ? level.blurb(l)
                               : trIn(
                                   l,
-                                  'Locked: complete Level ${_selected - 1} first to unlock this level.',
-                                  'Berkunci: selesaikan Tahap ${_selected - 1} dahulu untuk membuka tahap ini.',
-                                  'مقفل: أكمل المستوى ${_selected - 1} أولًا لفتح هذا المستوى.',
+                                  'Locked: complete Topic ${_selected - 1} first to unlock this topic.',
+                                  'Berkunci: selesaikan Topik ${_selected - 1} dahulu untuk membuka topik ini.',
+                                  'مقفل: أكمل الموضوع ${_selected - 1} أولًا لفتح هذا الموضوع.',
                                 ),
                           maxLines: 3,
                           overflow: TextOverflow.ellipsis,
@@ -219,9 +220,9 @@ class _GameMapScreenState extends State<GameMapScreen> with SingleTickerProvider
                               : !s.isStageUnlocked(_selected, stage)
                               ? trIn(
                                   l,
-                                  'Finish Stage ${stage - 1} first',
-                                  'Selesaikan Peringkat ${stage - 1} dahulu',
-                                  'أكمل المرحلة ${stage - 1} أولًا',
+                                  'Finish Level ${stage - 1} first',
+                                  'Selesaikan Level ${stage - 1} dahulu',
+                                  'أكمل المستوى ${stage - 1} أولًا',
                                 )
                               : trIn(
                                   l,
@@ -268,25 +269,25 @@ class _GameMapScreenState extends State<GameMapScreen> with SingleTickerProvider
               _GuideLine(
                 Icons.route_rounded,
                 sheet.tr(
-                  'There are 9 levels, one for each question paper (40, 50 or 60 questions). Each level is split into stages of about 10 questions, so you play every question in the paper.',
-                  'Terdapat 9 tahap, satu bagi setiap kertas soalan (40, 50 atau 60 soalan). Setiap tahap dibahagikan kepada peringkat kira-kira 10 soalan, jadi anda akan menjawab setiap soalan dalam kertas itu.',
-                  'هناك 9 مستويات، لكل ورقة أسئلة مستوى (40 أو 50 أو 60 سؤالًا). يُقسَّم كل مستوى إلى مراحل من نحو 10 أسئلة، فتجيب عن كل أسئلة الورقة.',
+                  'There are 9 topics, one for each question paper (40, 50 or 60 questions). Each topic is a chain of 4 levels that share out the paper’s questions, so you play every question in it.',
+                  'Terdapat 9 topik, satu bagi setiap kertas soalan (40, 50 atau 60 soalan). Setiap topik ialah rantaian 4 level yang berkongsi soalan kertas itu, jadi anda akan menjawab setiap soalan di dalamnya.',
+                  'هناك 9 مواضيع، لكل ورقة أسئلة موضوع (40 أو 50 أو 60 سؤالًا). كل موضوع سلسلة من 4 مستويات تتقاسم أسئلة الورقة، فتجيب عن كل أسئلتها.',
                 ),
               ),
               _GuideLine(
                 Icons.extension_rounded,
                 sheet.tr(
-                  'Stages mix four games: Puzzle (i–iv statements), Fill in the Blank, Scramble (spell the answer) and Matching (pair questions with answers).',
-                  'Setiap peringkat menggabungkan empat permainan: Teka-teki (pernyataan i–iv), Isi Tempat Kosong, Susun Huruf (eja jawapan) dan Padanan (padankan soalan dengan jawapan).',
-                  'تجمع المراحل أربع ألعاب: اللغز (عبارات i–iv)، واملأ الفراغ، وترتيب الحروف (تهجئة الإجابة)، والمطابقة (اربط الأسئلة بإجاباتها).',
+                  'Levels mix four games: Puzzle (i–iv statements), Fill in the Blank, Scramble (spell the answer) and Matching (pair questions with answers).',
+                  'Setiap level menggabungkan empat permainan: Teka-teki (pernyataan i–iv), Isi Tempat Kosong, Susun Huruf (eja jawapan) dan Padanan (padankan soalan dengan jawapan).',
+                  'تجمع المستويات أربع ألعاب: اللغز (عبارات i–iv)، واملأ الفراغ، وترتيب الحروف (تهجئة الإجابة)، والمطابقة (اربط الأسئلة بإجاباتها).',
                 ),
               ),
               _GuideLine(
                 Icons.lock_open_rounded,
                 sheet.tr(
-                  'Score 60% or more to pass a stage and open the next. Pass every stage to unlock the next level.',
-                  'Dapatkan 60% atau lebih untuk melepasi peringkat dan membuka peringkat seterusnya. Lepasi semua peringkat untuk membuka tahap seterusnya.',
-                  'احصل على 60٪ أو أكثر لاجتياز المرحلة وفتح التالية. اجتز كل المراحل لفتح المستوى التالي.',
+                  'Score 60% or more to pass a level and open the next. Pass every level to unlock the next topic.',
+                  'Dapatkan 60% atau lebih untuk melepasi level dan membuka level seterusnya. Lepasi semua level untuk membuka topik seterusnya.',
+                  'احصل على 60٪ أو أكثر لاجتياز المستوى وفتح التالي. اجتز كل المستويات لفتح الموضوع التالي.',
                 ),
               ),
               _GuideLine(

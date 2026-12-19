@@ -156,11 +156,12 @@ class Level {
   /// Questions in this level's paper (40, 50 or 60).
   final int questionCount;
 
-  /// Questions per stage. A level is played as several stages so every
-  /// question in the paper is used while a session stays short.
-  static const stageSize = 10;
+  /// Stages per level. On screen a level is a "Topic" and its stages are
+  /// "Level 1–4": every topic is a chain of four, which share out all the
+  /// questions in the topic's paper (10–15 questions each).
+  static const stagesPerLevel = 4;
 
-  int get stageCount => (questionCount / stageSize).ceil();
+  int get stageCount => stagesPerLevel;
 
   String unitsLabel(AppLanguage l) => units.length == 1
       ? Tx.unit(l, units.first)

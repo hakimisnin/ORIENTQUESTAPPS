@@ -57,7 +57,11 @@ class _MainShellState extends State<MainShell> {
           IndexedStack(
             index: _tab.index,
             children: [
-              const PlayHomeScreen(),
+              // The chapter map animates; pause it while another tab shows.
+              TickerMode(
+                enabled: _tab == AppTab.home,
+                child: const PlayHomeScreen(),
+              ),
               const NotesScreen(),
               // The map animates; pause it while another tab is showing.
               TickerMode(

@@ -207,19 +207,19 @@ class _NoteReaderScreenState extends State<NoteReaderScreen> {
                       const SizedBox(height: 4),
                       Text(
                         unlocked
-                            ? trIn(l, 'Play Level $_level (${levelOf(_level).unitsLabel(l)}) to earn XP and stars.',
-                                'Main Tahap $_level (${levelOf(_level).unitsLabel(l)}) untuk dapatkan XP dan bintang.',
-                                'العب المستوى $_level (${levelOf(_level).unitsLabel(l)}) لتكسب نقاط الخبرة والنجوم.')
-                            : trIn(l, 'Level $_level is still locked, so you’ll play a practice round with its questions.',
-                                'Tahap $_level masih berkunci, jadi anda akan bermain pusingan latihan dengan soalannya.',
-                                'المستوى $_level ما زال مقفلًا، لذا ستلعب جولة تدريبية بأسئلته.'),
+                            ? trIn(l, 'Play Topic $_level (${levelOf(_level).unitsLabel(l)}) to earn XP and stars.',
+                                'Main Topik $_level (${levelOf(_level).unitsLabel(l)}) untuk dapatkan XP dan bintang.',
+                                'العب الموضوع $_level (${levelOf(_level).unitsLabel(l)}) لتكسب نقاط الخبرة والنجوم.')
+                            : trIn(l, 'Topic $_level is still locked, so you’ll play a practice round with its questions.',
+                                'Topik $_level masih berkunci, jadi anda akan bermain pusingan latihan dengan soalannya.',
+                                'الموضوع $_level ما زال مقفلًا، لذا ستلعب جولة تدريبية بأسئلته.'),
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: AppColors.inkSoft),
                       ),
                       const SizedBox(height: 14),
                       TactileButton(
                         key: const ValueKey('play-unit-quiz'),
-                        label: trIn(l, 'Play Level $_level', 'Main Tahap $_level', 'العب المستوى $_level'),
+                        label: trIn(l, 'Play Topic $_level', 'Main Topik $_level', 'العب الموضوع $_level'),
                         icon: Icons.sports_esports_rounded,
                         onPressed: _playQuiz,
                       ),

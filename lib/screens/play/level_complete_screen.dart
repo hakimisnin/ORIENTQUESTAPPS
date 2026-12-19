@@ -59,9 +59,9 @@ class _LevelCompleteScreenState extends State<LevelCompleteScreen>
           : trIn(l, 'Keep Practising!', 'Teruskan Berlatih!', 'واصل التدريب!');
     }
     if (!r.passed) return trIn(l, 'Almost There!', 'Hampir Berjaya!', 'اقتربت!');
-    if (r.levelCompleted) return trIn(l, 'Level Complete!', 'Tahap Selesai!', 'اكتمل المستوى!');
+    if (r.levelCompleted) return trIn(l, 'Topic Complete!', 'Topik Selesai!', 'اكتمل الموضوع!');
     if (r.stars == 3) return trIn(l, 'Perfect Score!', 'Markah Penuh!', 'علامة كاملة!');
-    return trIn(l, 'Stage Complete!', 'Peringkat Selesai!', 'اكتملت المرحلة!');
+    return trIn(l, 'Level Complete!', 'Level Selesai!', 'اكتمل المستوى!');
   }
 
   @override
@@ -157,17 +157,17 @@ class _LevelCompleteScreenState extends State<LevelCompleteScreen>
                         color: AppColors.cocoaLight,
                         text: trIn(
                           l,
-                          'Stages done in Level $level: ${s.stagesDone(level)}/${levelOf(level).stageCount}',
-                          'Peringkat selesai dalam Tahap $level: ${s.stagesDone(level)}/${levelOf(level).stageCount}',
-                          'المراحل المكتملة في المستوى $level: ${s.stagesDone(level)}/${levelOf(level).stageCount}',
+                          'Levels done in Topic $level: ${s.stagesDone(level)}/${levelOf(level).stageCount}',
+                          'Level selesai dalam Topik $level: ${s.stagesDone(level)}/${levelOf(level).stageCount}',
+                          'المستويات المكتملة في الموضوع $level: ${s.stagesDone(level)}/${levelOf(level).stageCount}',
                         ),
                       ),
                     if (r.unlockedLevel != null)
                       _Banner(
                         icon: Icons.lock_open_rounded,
                         color: AppColors.correct,
-                        text: trIn(l, 'Level ${r.unlockedLevel} unlocked: ', 'Tahap ${r.unlockedLevel} dibuka: ',
-                                'تم فتح المستوى ${r.unlockedLevel}: ') +
+                        text: trIn(l, 'Topic ${r.unlockedLevel} unlocked: ', 'Topik ${r.unlockedLevel} dibuka: ',
+                                'تم فتح الموضوع ${r.unlockedLevel}: ') +
                             levelOf(r.unlockedLevel!).title(l),
                       ),
                     if (!r.passed && !widget.practice && level != null)
@@ -183,9 +183,9 @@ class _LevelCompleteScreenState extends State<LevelCompleteScreen>
                               )
                             : trIn(
                                 l,
-                                'Score 60% or more to complete this stage. Review the notes and try again!',
-                                'Dapatkan 60% atau lebih untuk melepasi peringkat ini. Ulang kaji nota dan cuba lagi!',
-                                'احصل على 60٪ أو أكثر لاجتياز هذه المرحلة. راجع الملاحظات وحاول مرة أخرى!',
+                                'Score 60% or more to complete this level. Review the notes and try again!',
+                                'Dapatkan 60% atau lebih untuk melepasi level ini. Ulang kaji nota dan cuba lagi!',
+                                'احصل على 60٪ أو أكثر لاجتياز هذا المستوى. راجع الملاحظات وحاول مرة أخرى!',
                               ),
                       ),
                     if (widget.practice)
@@ -230,8 +230,8 @@ class _LevelCompleteScreenState extends State<LevelCompleteScreen>
                     const SizedBox(height: 22),
                     if (level != null && r.nextStage != null && s.hearts > 0) ...[
                       TactileButton(
-                        label: trIn(l, 'Next: Stage ${r.nextStage}', 'Seterusnya: Peringkat ${r.nextStage}',
-                            'التالي: المرحلة ${r.nextStage}'),
+                        label: trIn(l, 'Next: Level ${r.nextStage}', 'Seterusnya: Level ${r.nextStage}',
+                            'التالي: المستوى ${r.nextStage}'),
                         icon: Icons.play_arrow_rounded,
                         style: TactileStyle.green,
                         onPressed: () => startStage(context, level, stage: r.nextStage, replace: true),
@@ -239,8 +239,8 @@ class _LevelCompleteScreenState extends State<LevelCompleteScreen>
                       const SizedBox(height: 10),
                     ] else if (r.unlockedLevel != null && s.hearts > 0) ...[
                       TactileButton(
-                        label: trIn(l, 'Start Level ${r.unlockedLevel}', 'Mula Tahap ${r.unlockedLevel}',
-                            'ابدأ المستوى ${r.unlockedLevel}'),
+                        label: trIn(l, 'Start Topic ${r.unlockedLevel}', 'Mula Topik ${r.unlockedLevel}',
+                            'ابدأ الموضوع ${r.unlockedLevel}'),
                         icon: Icons.play_arrow_rounded,
                         style: TactileStyle.green,
                         onPressed: () => startStage(context, r.unlockedLevel!, stage: 1, replace: true),

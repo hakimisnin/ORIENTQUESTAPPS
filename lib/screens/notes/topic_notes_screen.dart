@@ -194,8 +194,8 @@ class _TopicNotesScreenState extends State<TopicNotesScreen> {
                               child: TactileButton(
                                 key: const ValueKey('play-topic-level'),
                                 label: s.isUnlocked(widget.level)
-                                    ? trIn(l, 'Play Level ${widget.level}', 'Main Tahap ${widget.level}', 'العب المستوى ${widget.level}')
-                                    : trIn(l, 'Level ${widget.level} locked', 'Tahap ${widget.level} berkunci', 'المستوى ${widget.level} مقفل'),
+                                    ? trIn(l, 'Play Topic ${widget.level}', 'Main Topik ${widget.level}', 'العب الموضوع ${widget.level}')
+                                    : trIn(l, 'Topic ${widget.level} locked', 'Topik ${widget.level} berkunci', 'الموضوع ${widget.level} مقفل'),
                                 icon: s.isUnlocked(widget.level)
                                     ? Icons.play_arrow_rounded
                                     : Icons.lock_rounded,
@@ -612,7 +612,7 @@ class SlidePoster extends StatelessWidget {
       ],
       const SizedBox(height: 14),
       Text(
-        trIn(l, '★ Ready? Play Level ${level.number} in the Game tab.', '★ Sedia? Main Tahap ${level.number} di tab Permainan.', '★ مستعد؟ العب المستوى ${level.number} في تبويب اللعبة.'),
+        trIn(l, '★ Ready? Play Topic ${level.number} in the Game tab.', '★ Sedia? Main Topik ${level.number} di tab Permainan.', '★ مستعد؟ العب الموضوع ${level.number} في تبويب اللعبة.'),
         style: const TextStyle(color: AppColors.goldDeep, fontWeight: FontWeight.w800),
       ),
     ],

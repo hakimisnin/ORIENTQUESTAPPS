@@ -42,8 +42,8 @@ extension L10nContext on BuildContext {
 /// Shared phrases used on several screens.
 abstract final class Tx {
   static String unit(AppLanguage l, int u) => trIn(l, 'Unit $u', 'Unit $u', 'الوحدة $u');
-  static String level(AppLanguage l, int n) => trIn(l, 'Level $n', 'Tahap $n', 'المستوى $n');
-  static String stage(AppLanguage l, int n) => trIn(l, 'Stage $n', 'Peringkat $n', 'المرحلة $n');
+  static String level(AppLanguage l, int n) => trIn(l, 'Topic $n', 'Topik $n', 'الموضوع $n');
+  static String stage(AppLanguage l, int n) => trIn(l, 'Level $n', 'Level $n', 'المستوى $n');
   static String questions(AppLanguage l, int n) =>
       trIn(l, '$n questions', '$n soalan', '$n سؤالًا');
   static String completed(AppLanguage l, int pct) =>

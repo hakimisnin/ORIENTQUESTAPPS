@@ -418,7 +418,11 @@ class AppState extends ChangeNotifier {
 
   int get totalStages => levels.fold(0, (a, l) => a + l.stageCount);
 
-  int get completedStages => stages.values.where((u) => u.completed).length;
+  int get completedStages => [
+    for (final lv in levels)
+      for (var st = 1; st <= lv.stageCount; st++)
+        if (stageProgress(lv.number, st).completed) 1,
+  ].length;
 
   /// The first level not yet completed (the learner's current level).
   int get currentLevel {
@@ -625,9 +629,9 @@ class AppState extends ChangeNotifier {
   /// (name, description) of a badge in [l].
   static (String, String) badgeInfo(String id, AppLanguage l) => switch (id) {
     'first_steps' => (trIn(l, 'First Steps', 'Langkah Pertama', 'الخطوات الأولى'),
-        trIn(l, 'Complete your first stage', 'Selesaikan peringkat pertama anda', 'أكمل مرحلتك الأولى')),
+        trIn(l, 'Complete your first level', 'Selesaikan level pertama anda', 'أكمل مرحلتك الأولى')),
     'perfect' => (trIn(l, 'Flawless', 'Sempurna', 'بلا أخطاء'),
-        trIn(l, 'Score 100% on a stage', 'Dapatkan 100% dalam satu peringkat', 'احصل على 100٪ في مرحلة')),
+        trIn(l, 'Score 100% on a level', 'Dapatkan 100% dalam satu level', 'احصل على 100٪ في مستوى')),
     'streak3' => (trIn(l, 'On Fire', 'Bersemangat', 'متّقد'),
         trIn(l, 'Reach a 3-day streak', 'Capai rentetan 3 hari', 'حقق سلسلة 3 أيام')),
     'streak7' => (trIn(l, 'Unstoppable', 'Tak Terhenti', 'لا يتوقف'),
@@ -637,9 +641,9 @@ class AppState extends ChangeNotifier {
     'listener' => (trIn(l, 'Good Listener', 'Pendengar Setia', 'مستمع جيد'),
         trIn(l, 'Listen to a voice note', 'Dengar satu nota suara', 'استمع إلى ملاحظة صوتية')),
     'halfway' => (trIn(l, 'Halfway There', 'Separuh Jalan', 'في منتصف الطريق'),
-        trIn(l, 'Complete 5 levels', 'Selesaikan 5 tahap', 'أكمل 5 مستويات')),
+        trIn(l, 'Complete 5 topics', 'Selesaikan 5 topik', 'أكمل 5 مواضيع')),
     'grand' => (trIn(l, 'Grand Scholar', 'Sarjana Agung', 'العالم الكبير'),
-        trIn(l, 'Complete all 9 levels', 'Selesaikan kesemua 9 tahap', 'أكمل المستويات التسعة كلها')),
+        trIn(l, 'Complete all 9 topics', 'Selesaikan kesemua 9 topik', 'أكمل المواضيع التسعة كلها')),
     'voice' => (trIn(l, 'Community Voice', 'Suara Komuniti', 'صوت المجتمع'),
         trIn(l, 'Share a post', 'Kongsi satu hantaran', 'شارك منشورًا')),
     _ => (trIn(l, 'XP Hunter', 'Pemburu XP', 'صائد النقاط'),

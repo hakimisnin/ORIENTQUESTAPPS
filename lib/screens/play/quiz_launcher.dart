@@ -100,7 +100,7 @@ Future<void> showOutOfHearts(BuildContext context, {int? level}) {
           if (level != null) ...[
             const SizedBox(height: 10),
             TactileButton(
-              label: trIn(l, 'Review Level $level Notes', 'Ulang Kaji Nota Tahap $level', 'مراجعة ملاحظات المستوى $level'),
+              label: trIn(l, 'Review Topic $level Notes', 'Ulang Kaji Nota Topik $level', 'مراجعة ملاحظات الموضوع $level'),
               icon: Icons.menu_book_rounded,
               style: TactileStyle.cream,
               onPressed: () {

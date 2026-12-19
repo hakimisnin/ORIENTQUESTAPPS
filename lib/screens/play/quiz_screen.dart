@@ -245,7 +245,7 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
       context: context,
       builder: (d) => AlertDialog(
         backgroundColor: AppColors.creamLight,
-        title: Text(d.tr('Leave this stage?', 'Tinggalkan peringkat ini?', 'مغادرة هذه المرحلة؟')),
+        title: Text(d.tr('Leave this level?', 'Tinggalkan level ini?', 'مغادرة هذا المستوى؟')),
         content: Text(d.tr(
           'Your answers in this session won’t be saved.',
           'Jawapan anda dalam sesi ini tidak akan disimpan.',
@@ -281,9 +281,9 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(context.trNow(
-            'No cards left. Earn more from missions and strong stages!',
-            'Tiada kad lagi. Dapatkan lagi melalui misi dan peringkat yang cemerlang!',
-            'لا توجد بطاقات متبقية. اكسب المزيد من المهام والمراحل المتميزة!',
+            'No cards left. Earn more from missions and strong levels!',
+            'Tiada kad lagi. Dapatkan lagi melalui misi dan level yang cemerlang!',
+            'لا توجد بطاقات متبقية. اكسب المزيد من المهام والمستويات المتميزة!',
           )),
         ),
       );
@@ -305,9 +305,9 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
         case PowerCard.hint:
           _hint = AppScope.contentOf(context).supportingSentence(q) ??
               context.trNow(
-                'Look for the key ${q.type == 'Name' ? 'name' : 'term'} from this level’s notes; one option matches them exactly.',
-                'Cari ${q.type == 'Name' ? 'nama' : 'istilah'} utama dalam nota tahap ini; satu pilihan sepadan dengannya.',
-                'ابحث عن ${q.type == 'Name' ? 'الاسم' : 'المصطلح'} الأساسي في ملاحظات هذا المستوى؛ أحد الخيارات يطابقه تمامًا.',
+                'Look for the key ${q.type == 'Name' ? 'name' : 'term'} from this topic’s notes; one option matches them exactly.',
+                'Cari ${q.type == 'Name' ? 'nama' : 'istilah'} utama dalam nota topik ini; satu pilihan sepadan dengannya.',
+                'ابحث عن ${q.type == 'Name' ? 'الاسم' : 'المصطلح'} الأساسي في ملاحظات هذا الموضوع؛ أحد الخيارات يطابقه تمامًا.',
               );
       }
     });

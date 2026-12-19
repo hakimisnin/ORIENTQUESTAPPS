@@ -143,7 +143,7 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 _Tile(Icons.bolt_rounded, '${s.xp}', trIn(l, 'Total XP', 'Jumlah XP', 'نقاط الخبرة'), AppColors.goldDeep),
                 const SizedBox(width: 8),
-                _Tile(Icons.flag_rounded, '${s.completedLevels}/$levelCount', trIn(l, 'Levels', 'Tahap', 'المستويات'),
+                _Tile(Icons.flag_rounded, '${s.completedLevels}/$levelCount', trIn(l, 'Topics', 'Topik', 'المواضيع'),
                     AppColors.correct),
                 const SizedBox(width: 8),
                 _Tile(Icons.track_changes_rounded, '$accuracy%', trIn(l, 'Accuracy', 'Ketepatan', 'الدقة'),
@@ -271,7 +271,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   title: Text(lv.title(l), style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text(
-                    '${lv.unitsLabel(l)} · ${trIn(l, 'Stages ${s.stagesDone(lv.number)}/${lv.stageCount}', 'Peringkat ${s.stagesDone(lv.number)}/${lv.stageCount}', 'المراحل ${s.stagesDone(lv.number)}/${lv.stageCount}')}',
+                    '${lv.unitsLabel(l)} · ${trIn(l, 'Levels ${s.stagesDone(lv.number)}/${lv.stageCount}', 'Level ${s.stagesDone(lv.number)}/${lv.stageCount}', 'المستويات ${s.stagesDone(lv.number)}/${lv.stageCount}')}',
                   ),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -409,9 +409,9 @@ class ProfileScreen extends StatelessWidget {
                       title: Text(trIn(l, 'Reset all progress?', 'Set semula semua kemajuan?', 'إعادة ضبط كل التقدم؟')),
                       content: Text(trIn(
                         l,
-                        'This clears your XP, streak, stage stars, missions, badges and bookmarks. Your account, character and posts are kept. This can’t be undone.',
-                        'Ini akan memadam XP, rentetan, bintang peringkat, misi, lencana dan penanda anda. Akaun, watak dan hantaran anda dikekalkan. Tindakan ini tidak boleh dibatalkan.',
-                        'سيؤدي هذا إلى مسح نقاط الخبرة والسلسلة ونجوم المراحل والمهام والأوسمة والإشارات المرجعية. يُحتفظ بحسابك وشخصيتك ومنشوراتك. لا يمكن التراجع عن ذلك.',
+                        'This clears your XP, streak, level stars, missions, badges and bookmarks. Your account, character and posts are kept. This can’t be undone.',
+                        'Ini akan memadam XP, rentetan, bintang level, misi, lencana dan penanda anda. Akaun, watak dan hantaran anda dikekalkan. Tindakan ini tidak boleh dibatalkan.',
+                        'سيؤدي هذا إلى مسح نقاط الخبرة والسلسلة ونجوم المستويات والمهام والأوسمة والإشارات المرجعية. يُحتفظ بحسابك وشخصيتك ومنشوراتك. لا يمكن التراجع عن ذلك.',
                       )),
                       actions: [
                         TextButton(onPressed: () => Navigator.of(d).pop(false), child: Text(Tx.cancel(l))),

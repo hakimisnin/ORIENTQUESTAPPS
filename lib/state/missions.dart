@@ -39,7 +39,7 @@ class Mission {
 final missions = <Mission>[
   Mission(
     id: 'quiz1',
-    title: ('Complete 1 Stage Today', 'Selesaikan 1 Peringkat Hari Ini', 'أكمل مرحلة واحدة اليوم'),
+    title: ('Complete 1 Level Today', 'Selesaikan 1 Level Hari Ini', 'أكمل مستوى واحدًا اليوم'),
     period: MissionPeriod.daily,
     target: 1,
     xp: 20,
@@ -68,7 +68,7 @@ final missions = <Mission>[
   ),
   Mission(
     id: 'score80',
-    title: ('Score 80%+ on Any Stage', 'Dapatkan 80%+ dalam Mana-mana Peringkat', 'احصل على 80٪ فأكثر في أي مرحلة'),
+    title: ('Score 80%+ on Any Level', 'Dapatkan 80%+ dalam Mana-mana Level', 'احصل على 80٪ فأكثر في أي مستوى'),
     period: MissionPeriod.daily,
     target: 1,
     xp: 30,
@@ -97,7 +97,7 @@ final missions = <Mission>[
   ),
   Mission(
     id: 'level1score80',
-    title: ('Score 80%+ on a Level 1 Stage', 'Dapatkan 80%+ dalam Peringkat Tahap 1', 'احصل على 80٪ فأكثر في مرحلة من المستوى 1'),
+    title: ('Score 80%+ on a Topic 1 Level', 'Dapatkan 80%+ dalam Level Topik 1', 'احصل على 80٪ فأكثر في مستوى من الموضوع 1'),
     period: MissionPeriod.weekly,
     target: 1,
     xp: 40,
@@ -107,7 +107,7 @@ final missions = <Mission>[
   ),
   Mission(
     id: 'stages3',
-    title: ('Complete 3 New Stages', 'Selesaikan 3 Peringkat Baharu', 'أكمل 3 مراحل جديدة'),
+    title: ('Complete 3 New Levels', 'Selesaikan 3 Level Baharu', 'أكمل 3 مستويات جديدة'),
     period: MissionPeriod.weekly,
     target: 3,
     xp: 80,

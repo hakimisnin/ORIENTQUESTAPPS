@@ -32,7 +32,9 @@ void main() {
       final ids = <String>[];
       for (var st = 1; st <= l.stageCount; st++) {
         final qs = content.stageQuestions(l.number, st);
-        expect(qs.length, Level.stageSize, reason: 'Level ${l.number} stage $st');
+        // Questions are dealt round-robin, so earlier stages may get one extra.
+        final expected = (l.questionCount - st + l.stageCount) ~/ l.stageCount;
+        expect(qs.length, expected, reason: 'Level ${l.number} stage $st');
         ids.addAll(qs.map((q) => q.id));
       }
       expect(ids.toSet().length, l.questionCount);
